@@ -47,6 +47,15 @@ const ENTRY = "One star: adulthood charged my card after the free trial, and all
 if (ENTRY.length < 1 || ENTRY.length > 160 || !ENTRY.trim() || ENTRY.includes('\n')) {
   throw new Error(`entry is ${ENTRY.length} characters, cap is 160`);
 }
+// Parent revision (thinking_revised fix + robustness): the judge reads
+// the line exactly as written, so a leading/trailing space or a double
+// space would read as sloppiness and waste cap. Reject both.
+if (ENTRY !== ENTRY.trim()) {
+  throw new Error('entry has leading or trailing whitespace');
+}
+if (/  /.test(ENTRY)) {
+  throw new Error('entry contains a double space');
+}
 const wordCount = ENTRY.split(/\s+/).filter(Boolean).length;
 if (wordCount > 25) {
   throw new Error(`entry is ${wordCount} words, cap is 25`);
